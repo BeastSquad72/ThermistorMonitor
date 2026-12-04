@@ -1,0 +1,85 @@
+﻿<UserControl x:Class="ThermistorMonitor.App.Views.PredictionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ThermistorMonitor.App.ViewModels">
+
+    <!-- Connects this panel to the ViewModel -->
+    <UserControl.DataContext>
+        <vm:PredictionViewModel />
+    </UserControl.DataContext>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+
+            <TextBlock Text="Migraine Risk Model (NeuroSense)" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="Demo only: trained on synthetic data, not a medical prediction."
+                       Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,12" />
+
+            <!-- Data source -->
+            <CheckBox Content="Use synthetic data" IsChecked="{Binding UseSyntheticData}" Margin="0,0,0,6" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="CSV file:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox Width="320" Text="{Binding CsvPath}">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <!-- Grey out the path box while synthetic data is selected -->
+                                <DataTrigger Binding="{Binding UseSyntheticData}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+            </StackPanel>
+
+            <!-- Train button, progress bar, status -->
+            <Button Content="Train model" Command="{Binding TrainCommand}"
+                    Width="120" Height="28" HorizontalAlignment="Left" />
+            <ProgressBar IsIndeterminate="{Binding IsBusy, Mode=OneWay}" Height="6" Margin="0,8,0,4" />
+            <TextBlock Text="{Binding Status, Mode=OneWay}" Foreground="DimGray" Margin="0,0,0,12" />
+
+            <!-- Results -->
+            <TextBlock Text="{Binding SummaryText, Mode=OneWay}" Margin="0,0,0,8" />
+
+            <TextBlock Margin="0,2">
+                <Run Text="ROC-AUC: " FontWeight="SemiBold" />
+                <Run Text="{Binding RocAucText, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Margin="0,2">
+                <Run Text="PR-AUC: " FontWeight="SemiBold" />
+                <Run Text="{Binding PrAucText, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Margin="0,2">
+                <Run Text="Alert threshold: " FontWeight="SemiBold" />
+                <Run Text="{Binding ThresholdText, Mode=OneWay}" />
+            </TextBlock>
+
+            <TextBlock Text="Per-class results" FontWeight="SemiBold" Margin="0,12,0,2" />
+            <TextBlock Margin="0,2">
+                <Run Text="No migraine: " />
+                <Run Text="{Binding NoMigraineText, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Margin="0,2">
+                <Run Text="Migraine: " />
+                <Run Text="{Binding MigraineText, Mode=OneWay}" />
+            </TextBlock>
+
+            <TextBlock Text="Confusion matrix" FontWeight="SemiBold" Margin="0,12,0,2" />
+            <TextBlock Text="{Binding ConfusionText, Mode=OneWay}" FontFamily="Consolas" />
+
+            <TextBlock Text="Feature importance (drop in PR-AUC when shuffled)"
+                       FontWeight="SemiBold" Margin="0,12,0,4" />
+            <DataGrid ItemsSource="{Binding Importances}" AutoGenerateColumns="False"
+                      IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False"
+                      MaxHeight="260">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Feature" Binding="{Binding Name, Mode=OneWay}" Width="200" />
+                    <DataGridTextColumn Header="PR-AUC drop"
+                                        Binding="{Binding PrAucDrop, Mode=OneWay, StringFormat=F4}" Width="120" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

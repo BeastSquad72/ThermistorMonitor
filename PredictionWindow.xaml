@@ -1,0 +1,10 @@
+﻿<Window x:Class="ThermistorMonitor.App.Views.PredictionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ThermistorMonitor.App.Views"
+        Title="Migraine Risk Model (NeuroSense)"
+        Width="640" Height="720"
+        WindowStartupLocation="CenterOwner">
+
+    <local:PredictionView />
+</Window>
